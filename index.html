@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>सूरज सॉन्ग</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c1640;--card:#2a2259;--text:#fff6e5;--sun:#ffb000;--rani:#e8407a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Baloo 2',sans-serif;padding:16px 16px 380px}
+header{display:flex;align-items:center;gap:12px}
+h1{color:var(--sun);margin:0;font-size:2.1rem}
+button{font:inherit;border:0;border-radius:8px;padding:9px 12px;background:var(--card);color:var(--text);cursor:pointer}
+button.on{background:var(--sun);color:var(--bg);font-weight:800}
+#tabs,#controls{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+form{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;padding:12px;border:0;border-radius:8px;font:inherit}
+#langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#langs button{border-left:10px solid var(--rani);text-align:left}
+.song{display:flex;gap:10px;align-items:center;margin:10px 0}
+.song img{width:64px;border-radius:6px}
+.song span{flex:1;cursor:pointer;line-height:1.3;overflow-wrap:anywhere}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:8px}
+#yt{width:100%;height:210px}
+#media{width:100%;height:54px}
+#controls{justify-content:space-around;margin:6px 0 0}
+#controls button{background:var(--bg)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<svg width="72" height="72" viewBox="0 0 100 100" role="img" aria-label="सूरज सॉन्ग का लोगो">
+  <rect width="100" height="100" rx="24" fill="#e8407a"/>
+  <path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l9 9M71 71l9 9M80 20l-9 9M29 71l-9 9" stroke="#ffb000" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="25" fill="#ffb000"/>
+  <ellipse cx="44" cy="60" rx="7" ry="5" fill="#1c1640"/>
+  <path d="M51 60V36q12 3 11 15" fill="none" stroke="#1c1640" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<h1>सूरज सॉन्ग</h1>
+</header>
+
+<div id="tabs">
+  <button data-tab="yt" class="on">YouTube</button>
+  <button data-tab="au">Audius</button>
+  <button data-tab="file">मेरे गाने</button>
+  <button data-tab="fav">पसंदीदा</button>
+</div>
+<form id="form"><input type="search" id="q" placeholder="गाना या गायक खोजें"><button>खोजें</button></form>
+<div id="langs"></div>
+<input type="file" id="files" accept="audio/*,video/*" multiple hidden>
+<p id="msg">कोई भाषा चुनें या गाना खोजें।</p>
+<div id="list"></div>
+
+<div id="bar">
+  <div id="ytbox" hidden><div id="yt"></div></div>
+  <div id="title">अभी कोई गाना नहीं चल रहा</div>
+  <video id="media" controls playsinline hidden></video>
+  <div id="controls">
+    <button id="prev">पिछला</button>
+    <button id="toggle">चलाएँ / रोकें</button>
+    <button id="next">अगला</button>
+  </div>
+</div>
+
+<script>
+const YT_KEY = "यहाँ_YOUTUBE_KEY_डालें";
+const AUDIUS_KEY = "";   // ज़रूरत पड़े तो डालें
+
+const $ = id => document.getElementById(id);
+const media = $('media');
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+let tab = 'yt', queue = [], now = 0, current = null;
+let player, ready = false, fileSongs = [], favs = load('favs', []), ticket = 0;
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player('yt', { events: {
+    onReady: () => ready = true,
+    onStateChange: e => {
+      if (e.data === 1) media.pause();
+      if (e.data === 0 && current && current.src === 'yt') play(queue, now + 1);
+    },
+    onError: () => $('msg').textContent = 'यह वीडियो यहाँ नहीं चल सकता। दूसरा गाना चुनें।'
+  }});
+};
+
+function play(list, i){
+  if (!list.length) return;
+  const n = (i + list.length) % list.length, s = list[n];
+  if (s.src === 'yt' && !ready) { $('msg').textContent = 'प्लेयर लोड हो रहा है, फिर दबाएँ।'; return; }
+  queue = list; now = n; current = s;
+  $('title').textContent = s.title;
+  const isYT = s.src === 'yt';
+  $('ytbox').hidden = !isYT;
+  media.hidden = isYT;
+  if (isYT) { media.pause(); player.loadVideoById(s.id); return; }
+  if (ready) player.pauseVideo();
+  URL.revokeObjectURL(media.src);
+  media.style.height = s.video ? '200px' : '54px';
+  media.src = s.src === 'file' ? URL.createObjectURL(s.file)
+    : 'https://api.audius.co/v1/tracks/' + s.id + '/stream?app_name=surajsong' + (AUDIUS_KEY ? '&api_key=' + AUDIUS_KEY : '');
+  media.play().catch(() => {});
+  if ('mediaSession' in navigator)
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.title });
+}
+
+function show(songs){
+  $('list').replaceChildren();
+  $('msg').textContent = songs.length ? '' : 'यहाँ अभी कोई गाना नहीं है।';
+  songs.forEach((s, i) => {
+    const row = document.createElement('div'); row.className = 'song';
+    if (s.img) { const img = new Image(); img.src = s.img; img.alt = ''; row.append(img); }
+    const name = document.createElement('span'); name.textContent = s.title;
+    name.onclick = () => play(songs, i);
+    row.append(name);
+    if (s.src !== 'file') {
+      const heart = document.createElement('button');
+      const has = () => favs.some(f => f.id === s.id);
+      const mark = () => heart.textContent = has() ? '♥' : '♡';
+      heart.onclick = () => {
+        favs = has() ? favs.filter(f => f.id !== s.id) : [...favs, s];
+        save('favs', favs); mark();
+      };
+      mark(); row.append(heart);
+    }
+    $('list').append(row);
+  });
+}
+
+async function searchYT(q){
+  const key = 'q:' + q.toLowerCase(), old = load(key);
+  if (old && Date.now() - old.at < 864e5) return old.songs;
+  const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
+    part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true',
+    maxResults:'25', q, key: YT_KEY }));
+  if (!r.ok) throw 0;
+  const songs = (await r.json()).items.map(x => ({
+    src:'yt', id: x.id.videoId,
+    title: new DOMParser().parseFromString(x.snippet.title, 'text/html').body.textContent,
+    img: x.snippet.thumbnails.default.url }));
+  save(key, { at: Date.now(), songs });
+  return songs;
+}
+
+async function searchAudius(q){
+  const p = new URLSearchParams({ query: q, app_name: 'surajsong' });
+  if (AUDIUS_KEY) p.set('api_key', AUDIUS_KEY);
+  const r = await fetch('https://api.audius.co/v1/tracks/search?' + p);
+  if (!r.ok) throw 0;
+  return (await r.json()).data.map(t => ({
+    src:'au', id: t.id, title: t.title + ' (' + t.user.name + ')',
+    img: t.artwork ? t.artwork['150x150'] : '' }));
+}
+
+async function search(q){
+  const mine = ++ticket, from = tab;
+  $('list').replaceChildren();
+  $('msg').textContent = 'गाने खोज रहे हैं…';
+  try {
+    const songs = await (from === 'au' ? searchAudius(q) : searchYT(q));
+    if (mine === ticket) show(songs);
+  } catch {
+    if (mine === ticket) $('msg').textContent = from === 'au'
+      ? 'Audius से गाने नहीं आए। इंटरनेट या key जाँचें।'
+      : 'YouTube से गाने नहीं आए। key जाँचें, या आज की सर्च सीमा खत्म हो गई है।';
+  }
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; ticket++;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  const online = tab === 'yt' || tab === 'au';
+  $('form').hidden = $('langs').hidden = !online;
+  $('files').hidden = tab !== 'file';
+  if (tab === 'fav') show(favs);
+  else if (tab === 'file') show(fileSongs);
+  else { $('list').replaceChildren(); $('msg').textContent = 'कोई भाषा चुनें या गाना खोजें।'; }
+});
+
+[['हरियाणवी','haryanvi songs'],['बॉलीवुड','bollywood songs'],['पंजाबी','punjabi songs'],
+ ['मलयालम','malayalam songs'],['तमिल','tamil songs'],['English','english songs'],
+ ['कोरियन','korean songs'],['अरबी','arabic songs']].forEach(([label, q]) => {
+  const b = document.createElement('button'); b.textContent = label;
+  b.onclick = () => search(q);
+  $('langs').append(b);
+});
+
+$('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q) };
+$('files').onchange = e => {
+  fileSongs = [...e.target.files].map((f, i) => ({
+    src:'file', id:'file' + i, title: f.name, file: f, video: f.type.startsWith('video') }));
+  show(fileSongs);
+};
+$('prev').onclick = () => play(queue, now - 1);
+$('next').onclick = () => play(queue, now + 1);
+$('toggle').onclick = () => {
+  if (!current) return;
+  if (current.src === 'yt') player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  else media.paused ? media.play() : media.pause();
+};
+media.onplay = () => { if (ready) player.pauseVideo() };
+media.onended = () => play(queue, now + 1);
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('nexttrack', () => play(queue, now + 1));
+  navigator.mediaSession.setActionHandler('previoustrack', () => play(queue, now - 1));
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
