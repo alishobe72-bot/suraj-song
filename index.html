@@ -245,6 +245,93 @@ if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('previoustrack', () => play(queue, now - 1));
 }
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://www.youtube.com/iframe_api"></script> 
+  <style>
+html,body{overflow-x:hidden;max-width:100%}
+body:has(#sheet.open){overflow:hidden}
+input:focus,button:focus{outline:none}
+button{-webkit-tap-highlight-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.card{min-width:0;overflow-wrap:anywhere}
+.card img{width:100%;height:auto;aspect-ratio:1}
+#sheet{background:linear-gradient(135deg,#e0218a,#ff5a1f,#6a1b9a,#1565c0,#121212);background-size:400% 400%;animation:wall 14s ease infinite alternate}
+@keyframes wall{to{background-position:100% 100%}}
+#sheet:not(.mini){display:flex;flex-direction:column;height:100vh;height:100dvh;bottom:auto;overflow:hidden;touch-action:none}
+#sheet:not(.mini)>*{flex-shrink:0}
+#sheet:not(.mini) #yt{height:34vh;min-height:220px}
+#sheet:not(.mini) #art{width:auto;height:34vh;max-width:80%}
+#sheet:not(.mini) #stitle{max-height:4em;overflow:hidden;margin:16px 0 0}
+#sheet:not(.mini) .ctrl{margin-top:auto;padding:16px 0 28px}
+#sheet.mini{inset:auto 8px 136px auto;width:216px;padding:8px;transform:none;border-radius:12px;transition:none}
+#sheet.mini>*:not(#ytbox):not(#stop){display:none}
+#sheet.mini #yt{width:200px;height:200px;display:block}
+#stop{display:none}
+#sheet.mini #stop{display:block;margin-left:auto;padding:2px 8px}
+#seek{width:100%;margin-top:22px;accent-color:#fff;height:28px;touch-action:none}
+#time{display:flex;justify-content:space-between;font-size:.8rem;opacity:.8}
+</style>
+<script>
+(() => {
+  const sheet = $('sheet');
+  const isYT = () => cur && cur.src === 'yt';
+
+  const stop = document.createElement('button');
+  stop.id = 'stop';
+  stop.textContent = '✕ बंद करें';
+  sheet.prepend(stop);
+  $('close').onclick = () => {
+    sheet.classList.remove('open');
+    if (isYT()) sheet.classList.add('mini');
+  };
+  stop.onclick = () => { player.pauseVideo(); sheet.classList.remove('mini'); };
+  new MutationObserver(() => {
+    if (sheet.classList.contains('mini') &&
+        (sheet.classList.contains('open') || $('ytbox').hidden))
+      sheet.classList.remove('mini');
+  }).observe(sheet, { attributes: true, subtree: true, attributeFilter: ['class', 'hidden'] });
+
+  let y = null;
+  sheet.addEventListener('touchstart', e => {
+    y = e.target.id === 'seek' ? null : e.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener('touchend', e => {
+    if (y !== null && !sheet.classList.contains('mini') && e.changedTouches[0].clientY - y > 80)
+      $('close').click();
+    y = null;
+  });
+
+  $('stitle').insertAdjacentHTML('afterend',
+    '<input type="range" id="seek" min="0" max="1000" value="0" aria-label="गाना आगे-पीछे करें"><div id="time"><span id="t1">0:00</span><span id="t2">0:00</span></div>');
+  media.controls = false;
+  const seek = $('seek');
+  let dragging = false;
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const length = () => (isYT() ? player.getDuration() : media.duration) || 0;
+  seek.oninput = () => { dragging = true; $('t1').textContent = fmt(seek.value / 1000 * length()); };
+  seek.onchange = () => {
+    const t = seek.value / 1000 * length();
+    if (isYT()) player.seekTo(t, true); else if (length()) media.currentTime = t;
+    dragging = false;
+  };
+  setInterval(() => {
+    if (!cur || dragging) return;
+    const d = length(), t = (isYT() ? player.getCurrentTime() : media.currentTime) || 0;
+    seek.value = d ? t / d * 1000 : 0;
+    $('t1').textContent = fmt(t);
+    $('t2').textContent = fmt(d);
+  }, 500);
+
+  const tog = $('mini').querySelector('.tog');
+  const make = (icon, step, label) => {
+    const b = document.createElement('button');
+    b.innerHTML = '<svg><use href="#' + icon + '"/></svg>';
+    b.setAttribute('aria-label', label);
+    b.onclick = () => play(queue, now + step);
+    return b;
+  };
+  tog.before(make('prev', -1, 'पिछला'));
+  tog.after(make('next', 1, 'अगला'));
+})();
+</script>
 </body>
 </html>
