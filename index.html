@@ -5,270 +5,240 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>सूरज सॉन्ग</title>
 <style>
-:root{--c:#d9480f;--line:#eee}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:#222;font:16px/1.4 system-ui,sans-serif;padding:16px 16px 380px}
-svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-h1{display:flex;align-items:center;gap:8px;margin:0;color:var(--c);font-size:1.5rem}
-h1 svg{width:32px;height:32px}
-h3{margin:14px 0 8px;color:var(--c);font-size:1rem}
-button{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;color:var(--c);background:#fff;border:0;cursor:pointer}
-.row,.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.card{flex:0 0 140px;flex-direction:column;justify-content:flex-start;padding:0;color:#222;font-size:.8rem}
-.card img{width:140px;height:79px;object-fit:cover;border-radius:8px;background:var(--line)}
-.chips button{flex:none;border:1px solid var(--c);border-radius:20px;padding:6px 14px}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0;border-bottom:1px solid var(--line)}
-#tabs button{flex-direction:column;padding:8px 0;font-size:.8rem;border-bottom:3px solid transparent}
-#tabs button.on{border-color:var(--c);font-weight:700}
-form{display:flex;border:1px solid var(--c);border-radius:8px;overflow:hidden}
-input[type=search]{flex:1;min-width:0;border:0;padding:12px;font:inherit}
-form button{padding:0 16px;background:var(--c);color:#fff}
-#langs button{width:100%;justify-content:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
-.song{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.song .name{flex:1;justify-content:flex-start;text-align:left;color:#222;padding:0;overflow-wrap:anywhere}
-.song .name svg{color:var(--c)}
-.song .fav.yes svg{fill:currentColor}
-#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--c);padding:8px}
-#yt{width:100%;height:210px}
-#media{width:100%;height:54px;accent-color:var(--c)}
-#controls{display:grid;grid-template-columns:repeat(3,1fr)}
-#controls button{flex-direction:column;padding:6px;font-size:.8rem}
+*{box-sizing:border-box;margin:0}
+body{background:#121212;color:#fff;font:15px system-ui,sans-serif;padding:16px 14px 150px}
+button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;text-align:left}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px}
+header svg,#splash svg{width:44px;height:44px;stroke:none}
+h2{font-size:1.25rem;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{height:76px;border-radius:10px;padding:10px;font-weight:800;font-size:1.05rem;display:flex;align-items:flex-end}
+.row{display:flex;gap:12px;overflow-x:auto}
+.card{flex:0 0 140px;font-size:.82rem}
+.card img{width:140px;height:140px;object-fit:cover;border-radius:8px;background:#333;display:block;margin-bottom:6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0}
+.item img{width:54px;height:54px;object-fit:cover;border-radius:6px;background:#333}
+form{display:flex;background:#fff;border-radius:8px;margin-top:14px}
+input[type=search]{flex:1;min-width:0;border:0;background:none;padding:14px;font:inherit}
+form button{color:#121212;padding:0 14px}
+#mini{position:fixed;left:8px;right:8px;bottom:68px;display:flex;align-items:center;gap:10px;background:#7a2e12;border-radius:10px;padding:8px}
+#mimg{width:42px;height:42px;border-radius:6px;object-fit:cover}
+#mtitle{flex:1;height:2.6em;overflow:hidden}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000;padding:8px 0}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:.72rem;opacity:.55}
+nav button.on{opacity:1}
+#sheet{position:fixed;inset:0;background:linear-gradient(#7a2e12,#121212 70%);padding:16px;transform:translateY(105%);transition:.35s;overflow:auto;z-index:2;text-align:center}
+#sheet.open{transform:none}
+#art{width:80%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:20px auto;display:block;background:#333}
+#yt{width:100%;height:240px}
+#media{width:100%;margin-top:14px}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:40px;margin-top:20px}
+#toggle{background:#fff;color:#121212;border-radius:50%;padding:18px}
+#splash{position:fixed;inset:0;z-index:9;background:#121212;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bye .5s 1.6s forwards}
+#splash svg{width:130px;height:130px;animation:pop 1.2s}
+@keyframes pop{from{transform:scale(0) rotate(-180deg)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
 <svg hidden>
-  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
-  <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
-  <symbol id="wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol>
-  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
-  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 9a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 3-2 6-9 11z"/></symbol>
-  <symbol id="note" viewBox="0 0 24 24"><circle cx="8" cy="18" r="3"/><path d="M11 18V4l8 3"/></symbol>
-  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></symbol>
-  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></symbol>
-  <symbol id="next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></symbol>
-  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
-  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#ffd000"/><stop offset=".5" stop-color="#ff5a1f"/><stop offset="1" stop-color="#e0218a"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="url(#g)"/><path d="M8 34q16 10 32 0M12 40q12 6 24 0" stroke="#fff" stroke-width="2" fill="none"/><ellipse cx="19" cy="29" rx="6" ry="5" fill="#fff"/><path d="M24 29V9q12 3 11 14" stroke="#fff" stroke-width="4" fill="none"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></symbol>
+<symbol id="lib" viewBox="0 0 24 24"><path d="M5 3v18M10 3v18M15 4l5 16"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 9a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 3-2 6-9 11z"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
 </svg>
+<div id="splash"><svg><use href="#logo"/></svg><h2>सूरज सॉन्ग</h2></div>
+<header><svg><use href="#logo"/></svg><h1>सूरज सॉन्ग</h1></header>
 
-<h1><svg><use href="#sun"/></svg>सूरज सॉन्ग</h1>
+<main id="home">
+  <div class="grid" id="quick"></div>
+  <h2>भारत में ट्रेंडिंग</h2><div class="row" id="tyt">लोड हो रहा है…</div>
+  <h2>नए गायक (Audius)</h2><div class="row" id="tau">लोड हो रहा है…</div>
+</main>
+<main id="find" hidden>
+  <form id="form"><input type="search" id="q" placeholder="आप क्या सुनना चाहते हैं?"><button aria-label="खोजें"><svg><use href="#search"/></svg></button></form>
+  <div class="grid" id="cats"></div>
+  <div id="results"></div>
+</main>
+<main id="libv" hidden>
+  <h2>आपकी लाइब्रेरी</h2>
+  <label class="tile" style="background:#1e3fae">+ फ़ोन के गाने जोड़ें<input type="file" id="files" accept="audio/*,video/*" multiple hidden></label>
+  <h2>पसंदीदा</h2><div id="favl"></div>
+  <h2>फ़ोन के गाने</h2><div id="filel">अभी कोई गाना नहीं जोड़ा।</div>
+</main>
 
-<h3>अपनी पसंद चुनें</h3>
-<div class="chips" id="chips"></div>
-<div class="row" id="picked">ऊपर से कोई एक दबाएँ।</div>
-<h3>भारत में ट्रेंडिंग</h3>
-<div class="row" id="trendYT">लोड हो रहा है…</div>
-<h3>Audius पर ट्रेंडिंग</h3>
-<div class="row" id="trendAU">लोड हो रहा है…</div>
-
-<div id="tabs">
-  <button data-tab="yt" class="on"><svg><use href="#video"/></svg>YouTube</button>
-  <button data-tab="au"><svg><use href="#wave"/></svg>Audius</button>
-  <button data-tab="file"><svg><use href="#phone"/></svg>मेरे गाने</button>
-  <button data-tab="fav"><svg><use href="#heart"/></svg>पसंदीदा</button>
-</div>
-<form id="form"><input type="search" id="q" placeholder="गाना या गायक खोजें"><button aria-label="खोजें"><svg><use href="#search"/></svg></button></form>
-<div id="langs"></div>
-<input type="file" id="files" accept="audio/*,video/*" multiple hidden>
-<p id="msg">कोई भाषा चुनें या गाना खोजें।</p>
-<div id="list"></div>
-
-<div id="bar">
-  <div id="ytbox" hidden><div id="yt"></div></div>
-  <div id="title">अभी कोई गाना नहीं चल रहा</div>
+<div id="mini" hidden><img id="mimg" alt=""><button id="mtitle"></button><button class="like" aria-label="पसंद"><svg><use href="#heart"/></svg></button><button class="tog" aria-label="चलाएँ या रोकें"><svg><use class="ti" href="#play"/></svg></button></div>
+<nav>
+  <button data-v="home" class="on"><svg><use href="#home"/></svg>होम</button>
+  <button data-v="find"><svg><use href="#search"/></svg>खोजें</button>
+  <button data-v="libv"><svg><use href="#lib"/></svg>लाइब्रेरी</button>
+</nav>
+<div id="sheet">
+  <button id="close" aria-label="बंद करें"><svg><use href="#down"/></svg></button>
+  <div id="ytbox"><div id="yt"></div></div>
+  <img id="art" alt="" hidden>
   <video id="media" controls playsinline hidden></video>
-  <div id="controls">
-    <button id="prev"><svg><use href="#prev"/></svg>पिछला</button>
-    <button id="toggle"><svg><use id="ti" href="#play"/></svg><span id="tt">चलाएँ</span></button>
-    <button id="next"><svg><use href="#next"/></svg>अगला</button>
+  <h2 id="stitle"></h2>
+  <div class="ctrl">
+    <button id="prev" aria-label="पिछला"><svg><use href="#prev"/></svg></button>
+    <button id="toggle" class="tog" aria-label="चलाएँ या रोकें"><svg><use class="ti" href="#play"/></svg></button>
+    <button id="next" aria-label="अगला"><svg><use href="#next"/></svg></button>
+    <button class="like" aria-label="पसंद"><svg><use href="#heart"/></svg></button>
   </div>
 </div>
 
 <script>
-const YT_KEY = AIzaSyC0fY_leKruMZEafAkBVf9Q5afJkVOpES0
-
-const $ = id => document.getElementById(id);
+const YT_KEY = "AIzaSyC0fY_leKruMZEafAkBVf9Q5afJkVOpES0";
+</script>
+<script>
+const KEY = typeof YT_KEY === 'undefined' ? '' : YT_KEY.trim();
+const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const media = $('media');
-const icon = n => '<svg><use href="#' + n + '"/></svg>';
 const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } };
 const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
-let tab = 'yt', queue = [], now = 0, current = null, ticket = 0;
-let player, ready = false, fileSongs = [], favs = load('favs', []);
+let player, ready = false, queue = [], now = 0, cur = null, favs = load('favs', []);
 
-function state(on){
-  $('ti').setAttribute('href', on ? '#pause' : '#play');
-  $('tt').textContent = on ? 'रोकें' : 'चलाएँ';
-}
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('yt', { events: {
     onReady: () => ready = true,
     onStateChange: e => {
-      if (!current || current.src !== 'yt') return;
-      state(e.data === 1);
-      if (e.data === 1) media.pause();
+      if (!cur || cur.src !== 'yt') return;
+      icons(e.data === 1);
       if (e.data === 0) play(queue, now + 1);
-    },
-    onError: () => $('msg').textContent = 'यह वीडियो यहाँ नहीं चल सकता। दूसरा गाना चुनें।'
+    }
   }});
 };
+const icons = on => all('.ti').forEach(u => u.setAttribute('href', on ? '#pause' : '#play'));
+const hearts = () => all('.like').forEach(b => b.firstChild.style.fill = favs.some(f => cur && f.id === cur.id) ? '#fff' : 'none');
 
 function play(list, i){
   if (!list.length) return;
   const n = (i + list.length) % list.length, s = list[n];
-  if (s.src === 'yt' && !ready) { $('title').textContent = 'प्लेयर लोड हो रहा है, फिर दबाएँ।'; return; }
-  queue = list; now = n; current = s;
-  $('title').textContent = s.title;
-  const isYT = s.src === 'yt';
-  $('ytbox').hidden = !isYT;
-  media.hidden = isYT;
-  if (isYT) { media.pause(); player.loadVideoById(s.id); return; }
+  if (s.src === 'yt' && !ready) return alert('प्लेयर लोड हो रहा है, दोबारा दबाएँ।');
+  queue = list; now = n; cur = s;
+  const yt = s.src === 'yt';
+  $('mini').hidden = false;
+  $('mtitle').textContent = $('stitle').textContent = s.title;
+  $('mimg').src = $('art').src = s.img || '';
+  $('ytbox').hidden = !yt;
+  $('art').hidden = yt || s.video;
+  media.hidden = yt;
+  hearts();
+  if (yt) { media.pause(); $('sheet').classList.add('open'); player.loadVideoById(s.id); return; }
   if (ready) player.pauseVideo();
-  URL.revokeObjectURL(media.src);
-  media.style.height = s.video ? '200px' : '54px';
-  media.src = s.src === 'file' ? URL.createObjectURL(s.file)
+  media.src = s.file ? URL.createObjectURL(s.file)
     : 'https://api.audius.co/v1/tracks/' + s.id + '/stream?app_name=surajsong';
   media.play().catch(() => {});
-  if ('mediaSession' in navigator)
-    navigator.mediaSession.metadata = new MediaMetadata({ title: s.title });
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title });
 }
 
-function show(songs){
-  $('list').replaceChildren();
-  $('msg').textContent = songs.length ? '' : 'यहाँ अभी कोई गाना नहीं है।';
-  songs.forEach((s, i) => {
-    const row = document.createElement('div'); row.className = 'song';
-    const name = document.createElement('button');
-    name.className = 'name';
-    name.innerHTML = icon('note');
-    name.append(s.title);
-    name.onclick = () => play(songs, i);
-    row.append(name);
-    if (s.src !== 'file') {
-      const heart = document.createElement('button');
-      const has = () => favs.some(f => f.id === s.id);
-      heart.innerHTML = icon('heart');
-      heart.setAttribute('aria-label', 'पसंदीदा');
-      heart.className = has() ? 'fav yes' : 'fav';
-      heart.onclick = () => {
-        favs = has() ? favs.filter(f => f.id !== s.id) : [...favs, s];
-        save('favs', favs); heart.classList.toggle('yes', has());
-      };
-      row.append(heart);
-    }
-    $('list').append(row);
-  });
-}
-
-function cards(box, songs){
+function draw(box, songs, type){
   box.replaceChildren();
+  if (!songs.length) box.textContent = 'यहाँ अभी कोई गाना नहीं है।';
   songs.forEach((s, i) => {
-    const b = document.createElement('button'); b.className = 'card';
-    const img = new Image(); img.alt = '';
-    img.src = s.src === 'yt' ? 'https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg' : (s.img || '');
-    b.append(img, s.title.slice(0, 45));
+    const b = document.createElement('button'), img = new Image();
+    b.className = type; img.alt = ''; img.src = s.img || '';
+    b.append(img, s.title.slice(0, 60));
     b.onclick = () => play(songs, i);
     box.append(b);
   });
 }
 
+async function api(url){
+  const r = await fetch(url), d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || r.status);
+  return d;
+}
+const clean = t => new DOMParser().parseFromString(t, 'text/html').body.textContent;
+const ytSong = (id, sn) => ({ src:'yt', id, title: clean(sn.title), img: sn.thumbnails.medium.url });
+const auSong = t => ({ src:'au', id: t.id, title: t.title + ' · ' + t.user.name, img: t.artwork?.['480x480'] || '' });
+function needKey(){
+  if (!KEY.startsWith('AIza')) throw new Error('YouTube key सही से नहीं डली है');
+}
 async function searchYT(q){
-  const key = 'q:' + q.toLowerCase(), old = load(key);
-  if (old && Date.now() - old.at < 864e5) return old.songs;
-  const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
-    part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true',
-    maxResults:'25', q, key: YT_KEY }));
-  if (!r.ok) throw 0;
-  const songs = (await r.json()).items.map(x => ({
-    src:'yt', id: x.id.videoId,
-    title: new DOMParser().parseFromString(x.snippet.title, 'text/html').body.textContent }));
-  save(key, { at: Date.now(), songs });
+  needKey();
+  const c = load('s:' + q);
+  if (c && Date.now() - c.at < 864e5) return c.songs;
+  const d = await api('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&maxResults=20&q=' + encodeURIComponent(q) + '&key=' + KEY);
+  const songs = d.items.map(x => ytSong(x.id.videoId, x.snippet));
+  save('s:' + q, { at: Date.now(), songs });
   return songs;
 }
-const audiusSong = t => ({ src:'au', id: t.id, title: t.title + ' (' + t.user.name + ')',
-  img: t.artwork ? t.artwork['150x150'] : '' });
-async function searchAudius(q){
-  const r = await fetch('https://api.audius.co/v1/tracks/search?app_name=surajsong&query=' + encodeURIComponent(q));
-  if (!r.ok) throw 0;
-  return (await r.json()).data.map(audiusSong);
-}
-async function search(q){
-  const mine = ++ticket, from = tab;
-  $('list').replaceChildren();
-  $('msg').textContent = 'गाने खोज रहे हैं…';
-  try {
-    const songs = await (from === 'au' ? searchAudius(q) : searchYT(q));
-    if (mine === ticket) show(songs);
-  } catch {
-    if (mine === ticket) $('msg').textContent = from === 'au'
-      ? 'Audius से गाने नहीं आए। इंटरनेट जाँचें।'
-      : 'YouTube से गाने नहीं आए। अपनी key जाँचें।';
-  }
+
+async function find(q){
+  show('find');
+  const box = $('results');
+  box.textContent = 'गाने खोज रहे हैं…';
+  box.scrollIntoView();
+  const res = await Promise.allSettled([
+    searchYT(q),
+    api('https://api.audius.co/v1/tracks/search?app_name=surajsong&query=' + encodeURIComponent(q)).then(d => d.data.map(auSong))
+  ]);
+  const songs = res.flatMap(r => r.value || []);
+  draw(box, songs, 'item');
+  if (res[0].reason) box.prepend('YouTube: ' + res[0].reason.message);
 }
 
-async function trendingYT(){
-  let c = load('trend');
-  if (!c || Date.now() - c.at > 864e5) {
-    const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,status&chart=mostPopular&videoCategoryId=10&regionCode=IN&maxResults=20&key=' + YT_KEY);
-    if (!r.ok) throw 0;
-    const songs = (await r.json()).items.filter(x => x.status.embeddable)
-      .map(x => ({ src:'yt', id: x.id, title: x.snippet.title }));
-    c = { at: Date.now(), songs }; save('trend', c);
-  }
-  cards($('trendYT'), c.songs);
+function show(v){
+  all('main').forEach(m => m.hidden = m.id !== v);
+  all('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'libv') draw($('favl'), favs, 'item');
 }
-async function trendingAudius(){
-  const r = await fetch('https://api.audius.co/v1/tracks/trending?app_name=surajsong');
-  if (!r.ok) throw 0;
-  cards($('trendAU'), (await r.json()).data.slice(0, 12).map(audiusSong));
-}
-trendingYT().catch(() => $('trendYT').textContent = 'YouTube key डालने के बाद गाने दिखेंगे।');
-trendingAudius().catch(() => $('trendAU').textContent = 'Audius के गाने अभी नहीं आए।');
 
-[['हरियाणवी','new haryanvi songs'],['बॉलीवुड','new bollywood songs'],
- ['पुराने गाने','old hindi songs'],['पंजाबी','new punjabi songs']].forEach(([label, q]) => {
-  const b = document.createElement('button'); b.textContent = label;
-  b.onclick = async () => {
-    $('picked').textContent = 'लोड हो रहा है…';
-    try { cards($('picked'), await searchYT(q)); }
-    catch { $('picked').textContent = 'गाने नहीं आए। YouTube key जाँचें।'; }
-  };
-  $('chips').append(b);
-});
-
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab; ticket++;
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  const online = tab === 'yt' || tab === 'au';
-  $('form').hidden = $('langs').hidden = !online;
-  $('files').hidden = tab !== 'file';
-  if (tab === 'fav') show(favs);
-  else if (tab === 'file') show(fileSongs);
-  else { $('list').replaceChildren(); $('msg').textContent = 'कोई भाषा चुनें या गाना खोजें।'; }
-});
-
-[['हरियाणवी','haryanvi songs'],['बॉलीवुड','bollywood songs'],['पंजाबी','punjabi songs'],
- ['मलयालम','malayalam songs'],['तमिल','tamil songs'],['English','english songs']].forEach(([label, q]) => {
+const cats = [['पुराने गाने','90s hindi songs','#c2185b'],['बॉलीवुड','new bollywood songs','#d84315'],
+  ['हरियाणवी','new haryanvi songs','#2e7d32'],['पंजाबी','new punjabi songs','#6a1b9a'],
+  ['मलयालम','malayalam songs','#00838f'],['English','english hit songs','#1565c0']];
+[$('quick'), $('cats')].forEach(box => cats.forEach(([name, q, color]) => {
   const b = document.createElement('button');
-  b.innerHTML = icon('note') + label;
-  b.onclick = () => search(q);
-  $('langs').append(b);
-});
+  b.className = 'tile'; b.style.background = color; b.textContent = name;
+  b.onclick = () => find(q);
+  box.append(b);
+}));
 
-$('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q) };
-$('files').onchange = e => {
-  fileSongs = [...e.target.files].map((f, i) => ({
-    src:'file', id:'file' + i, title: f.name, file: f, video: f.type.startsWith('video') }));
-  show(fileSongs);
+(async () => {
+  try {
+    needKey();
+    const d = await api('https://www.googleapis.com/youtube/v3/videos?part=snippet,status&chart=mostPopular&videoCategoryId=10&regionCode=IN&maxResults=20&key=' + KEY);
+    draw($('tyt'), d.items.filter(x => x.status.embeddable).map(x => ytSong(x.id, x.snippet)), 'card');
+  } catch (e) { $('tyt').textContent = e.message; }
+})();
+api('https://api.audius.co/v1/tracks/trending?app_name=surajsong')
+  .then(d => draw($('tau'), d.data.slice(0, 15).map(auSong), 'card'))
+  .catch(() => $('tau').textContent = 'Audius के गाने अभी नहीं आए।');
+
+all('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) find(q) };
+$('files').onchange = e => draw($('filel'), [...e.target.files].map((f, i) =>
+  ({ src:'file', id:'file' + i, title: f.name, file: f, video: f.type.startsWith('video') })), 'item');
+$('mtitle').onclick = () => $('sheet').classList.add('open');
+$('close').onclick = () => {
+  $('sheet').classList.remove('open');
+  if (cur?.src === 'yt') player.pauseVideo();
 };
+all('.tog').forEach(b => b.onclick = () => {
+  if (cur.src === 'yt') {
+    $('sheet').classList.add('open');
+    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  } else media.paused ? media.play() : media.pause();
+});
+all('.like').forEach(b => b.onclick = () => {
+  if (!cur || cur.src === 'file') return;
+  favs = favs.some(f => f.id === cur.id) ? favs.filter(f => f.id !== cur.id) : [...favs, cur];
+  save('favs', favs); hearts();
+});
 $('prev').onclick = () => play(queue, now - 1);
 $('next').onclick = () => play(queue, now + 1);
-$('toggle').onclick = () => {
-  if (!current) return;
-  if (current.src === 'yt') player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
-  else media.paused ? media.play() : media.pause();
-};
-media.onplay = () => { state(true); if (ready) player.pauseVideo() };
-media.onpause = () => { if (current && current.src !== 'yt') state(false) };
+media.onplay = () => icons(true);
+media.onpause = () => icons(false);
 media.onended = () => play(queue, now + 1);
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('nexttrack', () => play(queue, now + 1));
